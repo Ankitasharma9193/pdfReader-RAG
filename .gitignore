@@ -1,0 +1,19 @@
+# Node modules
+node_modules/
+
+# Build and dist folders
+dist/
+build/
+
+# Environment files
+.env
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# TypeScript build output
+*.tsbuildinfo

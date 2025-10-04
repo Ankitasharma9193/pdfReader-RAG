@@ -1,0 +1,35 @@
+{
+  "name": "pregnancy-bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "node --loader ts-node/esm src/index.ts"
+  },
+  "type": "module",
+  "author": "",
+  "license": "ISC",
+  "keywords": [],
+  "description": "",
+  "devDependencies": {
+    "@types/dotenv": "^8.2.3",
+    "@types/node": "^24.6.2",
+    "@types/readline-sync": "^1.4.8",
+    "dotenv": "^16.4.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@google/genai": "^0.5.0",
+    "@google/generative-ai": "^0.24.1",
+    "@langchain/community": "^0.2.22",
+    "@langchain/core": "^0.2.22",
+    "@langchain/google-genai": "^0.0.14",
+    "@langchain/pinecone": "^0.2.0",
+    "@langchain/textsplitters": "^0.0.2",
+    "@pinecone-database/pinecone": "^5.0.2",
+    "pdf-parse": "^1.1.1",
+    "readline-sync": "^1.4.10"
+  }
+}
