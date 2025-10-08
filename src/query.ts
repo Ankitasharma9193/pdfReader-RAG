@@ -1,49 +1,38 @@
-process.on('uncaughtException', (err) => {
-  console.error('❌ Uncaught Exception:', err);
-});
-process.on('unhandledRejection', (reason) => {
-  console.error('❌ Unhandled Rejection:', reason);
-});
-
 import * as dotenv from 'dotenv';
 dotenv.config();
 
-const { GoogleGenAI } = require("@google/genai");
-
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import * as readLineSync from "readline-sync";
 import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { Pinecone } from '@pinecone-database/pinecone';
 
-const ai = new GoogleGenAI({}); // Initialize the GoogleGenAI client
-
-if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is missing');
-if (!process.env.PINECONE_API_KEY) throw new Error('PINECONE_API_KEY is missing');
-if (!process.env.PINECONE_INDEX) throw new Error('PINECONE_INDEX is missing');
-
+const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY); // Initialize the GoogleGenAI client
 
 type Message = {
-    role: 'user' | 'model' | 'system';
-    content: { text: string }[] | string;
+  role: 'user' | 'model';
+  parts: { text: string }[];
 };
 
 const History: Message[] = [];
 
 async function transformQuestion(question:string): Promise<string> {
-    History.push({ role: 'user', content: question });
+    History.push({ role: 'user', parts: [{ text: question }] });
 
-    const rewrittenQuestion = await ai.models.generateContent({
+    const rewrittenQuestion = await ai.getGenerativeModel({
         model: "gemini-2.0-flash",
-        contents: History,
-        config: {
-            systemInstruction: `You are a query rewriting expert. Based on the provided chat history, rephrase the "Follow Up user Question" into a complete, standalone question that can be understood without the chat history.
+        systemInstruction: `You are a query rewriting expert. Based on the provided chat history, rephrase the "Follow Up user Question" into a complete, standalone question that can be understood without the chat history.
             Only output the rewritten question and nothing else.`,
-        },
     });
+    const chat = rewrittenQuestion.startChat({
+        history: History,
+    });
+    const result = await chat.sendMessage(question);
+    const response = result.response;
+
     History.pop(); // remove the last user question from history as we don't need it anymore
     // Although the await unwrap the promise, rewritten will always be an object
-    return rewrittenQuestion[0].text.trim();
+    return response.text().trim();
 };
-
 
 async function chatting(question:string){
     // transform question into understandable form as per the chat history
@@ -74,13 +63,12 @@ async function chatting(question:string){
     // push the standalone question after transform to the chat history
     History.push({ 
         role: 'user',
-        content: [{ text: standaloneQuestionAfterTransform }]
+        parts: [{ text: standaloneQuestionAfterTransform }]
     });
-
-    const response = await ai.models.generateContent({
-        model: "gemini-2.0-flash",
+    
+    const model = ai.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const response = await model.generateContent({
         contents: History,
-        config: {
         systemInstruction: `You have to behave like a Data Structure and Algorithm Expert.
         You will be given a context of relevant information and a user question.
         Your task is to answer the user's question based ONLY on the provided context.
@@ -88,17 +76,16 @@ async function chatting(question:string){
         Keep your answers clear, concise, and educational.
         
         Context: ${context} `,
-        },
     });
 
     // push the response to the chat history
 
     History.push({ 
         role: 'model',
-        content: [{ text: response.text }]
+        parts: [{ text: response.response.text() }]
     });
 
-    console.log('Answer: ', response.text);
+    console.log('Answer: ', response.response.text());
 
 }
 

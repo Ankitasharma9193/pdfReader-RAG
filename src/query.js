@@ -36,45 +36,37 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-process.on('uncaughtException', function (err) {
-    console.error('❌ Uncaught Exception:', err);
-});
-process.on('unhandledRejection', function (reason) {
-    console.error('❌ Unhandled Rejection:', reason);
-});
 var dotenv = require("dotenv");
 dotenv.config();
-var GoogleGenAI = require("@google/genai").GoogleGenAI;
+var generative_ai_1 = require("@google/generative-ai");
 var readLineSync = require("readline-sync");
 var google_genai_1 = require("@langchain/google-genai");
 var pinecone_1 = require("@pinecone-database/pinecone");
-var ai = new GoogleGenAI({}); // Initialize the GoogleGenAI client
-if (!process.env.GEMINI_API_KEY)
-    throw new Error('GEMINI_API_KEY is missing');
-if (!process.env.PINECONE_API_KEY)
-    throw new Error('PINECONE_API_KEY is missing');
-if (!process.env.PINECONE_INDEX)
-    throw new Error('PINECONE_INDEX is missing');
+var ai = new generative_ai_1.GoogleGenerativeAI(process.env.GEMINI_API_KEY); // Initialize the GoogleGenAI client
 var History = [];
 function transformQuestion(question) {
     return __awaiter(this, void 0, void 0, function () {
-        var rewrittenQuestion;
+        var rewrittenQuestion, chat, result, response;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
-                    History.push({ role: 'user', content: question });
-                    return [4 /*yield*/, ai.models.generateContent({
+                    History.push({ role: 'user', parts: [{ text: question }] });
+                    return [4 /*yield*/, ai.getGenerativeModel({
                             model: "gemini-2.0-flash",
-                            contents: History,
-                            config: {
-                                systemInstruction: "You are a query rewriting expert. Based on the provided chat history, rephrase the \"Follow Up user Question\" into a complete, standalone question that can be understood without the chat history.\n            Only output the rewritten question and nothing else.",
-                            },
+                            systemInstruction: "You are a query rewriting expert. Based on the provided chat history, rephrase the \"Follow Up user Question\" into a complete, standalone question that can be understood without the chat history.\n            Only output the rewritten question and nothing else.",
                         })];
                 case 1:
                     rewrittenQuestion = _a.sent();
+                    chat = rewrittenQuestion.startChat({
+                        history: History,
+                    });
+                    return [4 /*yield*/, chat.sendMessage(question)];
+                case 2:
+                    result = _a.sent();
+                    response = result.response;
                     History.pop(); // remove the last user question from history as we don't need it anymore
                     // Although the await unwrap the promise, rewritten will always be an object
-                    return [2 /*return*/, rewrittenQuestion[0].text.trim()];
+                    return [2 /*return*/, response.text().trim()];
             }
         });
     });
@@ -83,7 +75,7 @@ function transformQuestion(question) {
 function chatting(question) {
     var _a;
     return __awaiter(this, void 0, void 0, function () {
-        var standaloneQuestionAfterTransform, embeddingModel, questionEmbedding, pinecone, index, queryResponse, context, response;
+        var standaloneQuestionAfterTransform, embeddingModel, questionEmbedding, pinecone, index, queryResponse, context, model, response;
         return __generator(this, function (_b) {
             switch (_b.label) {
                 case 0: return [4 /*yield*/, transformQuestion(question)];
@@ -111,23 +103,21 @@ function chatting(question) {
                     // push the standalone question after transform to the chat history
                     History.push({
                         role: 'user',
-                        content: [{ text: standaloneQuestionAfterTransform }]
+                        parts: [{ text: standaloneQuestionAfterTransform }]
                     });
-                    return [4 /*yield*/, ai.models.generateContent({
-                            model: "gemini-2.0-flash",
+                    model = ai.getGenerativeModel({ model: "gemini-2.0-flash" });
+                    return [4 /*yield*/, model.generateContent({
                             contents: History,
-                            config: {
-                                systemInstruction: "You have to behave like a Data Structure and Algorithm Expert.\n        You will be given a context of relevant information and a user question.\n        Your task is to answer the user's question based ONLY on the provided context.\n        If the answer is not in the context, you must say \"I could not find the answer in the provided document.\"\n        Keep your answers clear, concise, and educational.\n        \n        Context: ".concat(context, " "),
-                            },
+                            systemInstruction: "You have to behave like a Data Structure and Algorithm Expert.\n        You will be given a context of relevant information and a user question.\n        Your task is to answer the user's question based ONLY on the provided context.\n        If the answer is not in the context, you must say \"I could not find the answer in the provided document.\"\n        Keep your answers clear, concise, and educational.\n        \n        Context: ".concat(context, " "),
                         })];
                 case 4:
                     response = _b.sent();
                     // push the response to the chat history
                     History.push({
                         role: 'model',
-                        content: [{ text: response.text }]
+                        parts: [{ text: response.response.text() }]
                     });
-                    console.log('Answer: ', response.text);
+                    console.log('Answer: ', response.response.text());
                     return [2 /*return*/];
             }
         });
