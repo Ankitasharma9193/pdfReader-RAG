@@ -42,6 +42,18 @@ var generative_ai_1 = require("@google/generative-ai");
 var readLineSync = require("readline-sync");
 var google_genai_1 = require("@langchain/google-genai");
 var pinecone_1 = require("@pinecone-database/pinecone");
+if (!process.env.GEMINI_API_KEY) {
+    console.error("❌ Missing GEMINI_API_KEY in .env");
+    process.exit(1);
+}
+if (!process.env.PINECONE_API_KEY) {
+    console.error("❌ Missing PINECONE_API_KEY in .env");
+    process.exit(1);
+}
+if (!process.env.PINECONE_INDEX) {
+    console.error("❌ Missing PINECONE_INDEX in .env");
+    process.exit(1);
+}
 var ai = new generative_ai_1.GoogleGenerativeAI(process.env.GEMINI_API_KEY); // Initialize the GoogleGenAI client
 var History = [];
 function transformQuestion(question) {

@@ -3,7 +3,7 @@
     "target": "es2020",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "lib": ["es2020", "dom", "esnext.asynciterable", "esnext.disposable"],
+    "lib": ["es2020", "dom", "esnext.asynciterable"],
     "types": ["node"],
     "outDir": "dist",
     "esModuleInterop": true,

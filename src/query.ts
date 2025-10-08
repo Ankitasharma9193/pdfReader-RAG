@@ -6,6 +6,19 @@ import * as readLineSync from "readline-sync";
 import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { Pinecone } from '@pinecone-database/pinecone';
 
+if (!process.env.GEMINI_API_KEY) {
+  console.error("❌ Missing GEMINI_API_KEY in .env");
+  process.exit(1);
+}
+if (!process.env.PINECONE_API_KEY) {
+  console.error("❌ Missing PINECONE_API_KEY in .env");
+  process.exit(1);
+}
+if (!process.env.PINECONE_INDEX) {
+  console.error("❌ Missing PINECONE_INDEX in .env");
+  process.exit(1);
+}
+
 const ai = new GoogleGenerativeAI(process.env.GEMINI_API_KEY); // Initialize the GoogleGenAI client
 
 type Message = {
