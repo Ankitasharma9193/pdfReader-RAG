@@ -36,7 +36,7 @@ async function index() {
   const PineconeClient = new Pinecone({
     apiKey: process.env.PINECONE_API_KEY!,
   });
-  const pineConeIndexName = process.env.PINECONE_INDEX_NAME!;
+  const pineConeIndexName = process.env.PINECONE_INDEX!;
   const pineconeIndex = PineconeClient.Index(pineConeIndexName);
 
   // create vector store, store chunks in vector db

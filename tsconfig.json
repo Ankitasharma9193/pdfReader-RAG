@@ -1,21 +1,17 @@
 {
   "compilerOptions": {
+    "target": "es2020",
     "module": "nodenext",
-    "target": "esnext",
-    "types": [],
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
+    "moduleResolution": "nodenext",
+    "lib": ["es2020", "dom", "esnext.asynciterable", "esnext.disposable"],
+    "types": ["node"],
+    "outDir": "dist",
+    "esModuleInterop": true,
     "strict": true,
-    "jsx": "react-jsx",
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "noUncheckedIndexedAccess": true,
+    "typeRoots": ["./node_modules/@types", "./src/types"]
   },
-  "include": ["src"],
-  "exclude": ["dist", "node_modules"]
+   "include": ["src/**/*.ts", "src/types/*.d.ts"],
 }

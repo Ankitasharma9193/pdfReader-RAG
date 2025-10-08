@@ -1,11 +1,11 @@
 {
   "name": "pregnancy-bot",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "./src/query.ts",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "node --loader ts-node/esm src/index.ts"
+    "start": "node dist/query.js",
+    "dev": "node --loader ts-node/esm ./src/query.ts"
   },
   "type": "module",
   "author": "",
@@ -14,11 +14,11 @@
   "description": "",
   "devDependencies": {
     "@types/dotenv": "^8.2.3",
-    "@types/node": "^24.6.2",
+    "@types/node": "^20.19.19",
     "@types/readline-sync": "^1.4.8",
     "dotenv": "^16.4.5",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "5.1"
   },
   "dependencies": {
     "@google/genai": "^0.5.0",

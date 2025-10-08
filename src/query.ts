@@ -1,12 +1,25 @@
+process.on('uncaughtException', (err) => {
+  console.error('❌ Uncaught Exception:', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('❌ Unhandled Rejection:', reason);
+});
+
 import * as dotenv from 'dotenv';
 dotenv.config();
 
-import readLineSync from "readline-sync";
+const { GoogleGenAI } = require("@google/genai");
+
+import * as readLineSync from "readline-sync";
 import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { Pinecone } from '@pinecone-database/pinecone';
-import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({}); // Initialize the GoogleGenAI client
+
+if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is missing');
+if (!process.env.PINECONE_API_KEY) throw new Error('PINECONE_API_KEY is missing');
+if (!process.env.PINECONE_INDEX) throw new Error('PINECONE_INDEX is missing');
+
 
 type Message = {
     role: 'user' | 'model' | 'system';
@@ -26,6 +39,7 @@ async function transformQuestion(question:string): Promise<string> {
             Only output the rewritten question and nothing else.`,
         },
     });
+    History.pop(); // remove the last user question from history as we don't need it anymore
     // Although the await unwrap the promise, rewritten will always be an object
     return rewrittenQuestion[0].text.trim();
 };
@@ -88,9 +102,13 @@ async function chatting(question:string){
 
 }
 
-async function main(){
+async function main() {
+  try {
     const userQuery = readLineSync.question('Ask your question: ');
     await chatting(userQuery);
     main();
+  } catch (err) {
+    console.error('💥 Error in main:', err);
+  }
 }
 main();
